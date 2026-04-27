@@ -24,18 +24,26 @@ export default function EthnicGroups() {
         <div className="lg:col-span-1 glass rounded-[40px] p-5 h-[650px] overflow-hidden flex flex-col">
           <div className="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-2">
             {ethnicGroups.map((group) => (
-              <button
+              <motion.button
+                layout
                 key={group.id}
                 onClick={() => setSelectedGroup(group)}
-                className={`w-full text-left p-4 rounded-2xl transition-all text-sm font-bold uppercase tracking-tight ${
+                whileHover={{ x: 5 }}
+                className={`w-full text-left p-4 rounded-2xl transition-all text-sm font-bold uppercase tracking-tight relative overflow-hidden group ${
                   selectedGroup.id === group.id 
                     ? "bg-brand-red text-white shadow-xl shadow-red-950/40 border border-white/20" 
                     : "hover:bg-white/5 text-slate-400 hover:text-slate-100"
                 }`}
               >
-                <span className="opacity-40 mr-2">{group.id.toString().padStart(2, '0')}</span>
-                {group.name}
-              </button>
+                {selectedGroup.id === group.id && (
+                  <motion.div 
+                    layoutId="ethnicActive"
+                    className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent pointer-events-none"
+                  />
+                )}
+                <span className="opacity-40 mr-2 relative z-10">{group.id.toString().padStart(2, '0')}</span>
+                <span className="relative z-10">{group.name}</span>
+              </motion.button>
             ))}
           </div>
         </div>

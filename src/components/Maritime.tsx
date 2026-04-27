@@ -30,18 +30,30 @@ export default function Maritime() {
           </div>
         </div>
         <div className="lg:w-1/2">
-          <div className="glass p-5 rounded-[50px] relative shadow-[0_0_50px_rgba(59,130,246,0.1)] border-white/5">
-            <img 
+          <motion.div 
+            initial={{ scale: 0.95, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+            className="glass p-5 rounded-[50px] relative shadow-[0_0_50px_rgba(59,130,246,0.1)] border-white/5 group"
+          >
+            <motion.img 
               src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&q=80&w=1000" 
               alt="Vịnh Hạ Long Việt Nam" 
-              className="rounded-[40px] w-full h-[450px] object-cover transition-all shadow-2xl border-4 border-white/10"
+              className="rounded-[40px] w-full h-[450px] object-cover transition-all shadow-2xl border-4 border-white/10 group-hover:scale-[1.02]"
+              style={{ transitionDuration: '800ms' }}
               referrerPolicy="no-referrer"
             />
-            <div className="absolute -bottom-8 -right-8 bg-blue-600 text-white p-10 rounded-[40px] shadow-2xl max-w-[240px] border-4 border-brand-bg">
+            <motion.div 
+              initial={{ x: 20, opacity: 0 }}
+              whileInView={{ x: 0, opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.5 }}
+              className="absolute -bottom-8 -right-8 bg-blue-600 text-white p-10 rounded-[40px] shadow-2xl max-w-[240px] border-4 border-brand-bg transition-transform group-hover:translate-x-2 group-hover:-translate-y-2"
+            >
               <p className="text-[10px] uppercase tracking-[0.3em] font-black opacity-60 mb-3">Tuyên ngôn</p>
               <p className="font-black leading-[1.1] uppercase tracking-tighter text-xl italic text-blue-50">Sóng gầm vọng lại lời thề biển khơi.</p>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
 

@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   Home, 
@@ -20,7 +20,8 @@ import {
   Star,
   Menu,
   X,
-  ChevronRight
+  ChevronRight,
+  WifiOff
 } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 
@@ -37,6 +38,20 @@ type Tab = "home" | "geography" | "history" | "ethnic" | "maritime" | "quiz";
 export default function App() {
   const [activeTab, setActiveTab] = useState<Tab>("home");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   const menuItems = [
     { id: "home", label: "Trang Chủ", icon: Home },
@@ -48,7 +63,13 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-brand-bg text-slate-100 font-sans selection:bg-red-900/30">
+    <div className="min-h-screen bg-brand-bg text-slate-100 font-sans selection:bg-red-900/30 overflow-x-hidden">
+      {/* Background Ambient Effects */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-brand-red/5 rounded-full blur-[120px] animate-pulse-glow" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-brand-accent/5 rounded-full blur-[120px] animate-pulse-glow" style={{ animationDelay: '-5s' }} />
+      </div>
+
       {/* Mobile Header */}
       <div className="lg:hidden fixed top-0 left-0 w-full bg-black/80 backdrop-blur-md text-white p-4 flex justify-between items-center z-50 border-b border-white/10">
         <div className="flex items-center gap-3">
@@ -67,7 +88,7 @@ export default function App() {
         "fixed inset-y-0 left-0 w-72 bg-black/40 backdrop-blur-xl border-r border-white/5 text-white z-40 transform transition-transform duration-300 ease-in-out lg:translate-x-0",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
-        <div className="p-8">
+        <div className="p-8 h-full flex flex-col">
           <div className="flex items-center gap-3 mb-12">
             <div className="w-10 h-10 bg-brand-red rounded-full flex items-center justify-center shadow-lg shadow-red-950/40">
               <Star size={20} className="text-brand-accent fill-current" />
@@ -78,7 +99,7 @@ export default function App() {
             </div>
           </div>
           
-          <nav className="space-y-2">
+          <nav className="flex-1 space-y-2 overflow-y-auto custom-scrollbar">
             {menuItems.map((item) => (
               <button
                 key={item.id}
@@ -108,23 +129,42 @@ export default function App() {
               </button>
             ))}
           </nav>
-        </div>
 
-        <div className="absolute bottom-8 left-8 right-8 text-[9px] text-white/20 uppercase tracking-[0.3em] font-medium leading-relaxed">
-          &copy; 2024 VIỆT NAM DI SẢN<br />
-          AUTHENTIC CULTURAL EXPERIENCE
+          <div className="mt-auto pt-6 flex flex-col gap-4">
+            {isOffline && (
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-900 border border-white/5 rounded-lg"
+              >
+                <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                  <WifiOff size={12} />
+                  Chế độ ngoại tuyến
+                </span>
+              </motion.div>
+            )}
+            
+            <div className="text-[9px] text-white/20 uppercase tracking-[0.3em] font-medium leading-relaxed">
+              &copy; 2024 VIỆT NAM DI SẢN<br />
+              AUTHENTIC CULTURAL EXPERIENCE
+            </div>
+          </div>
         </div>
       </aside>
 
       {/* Main Content */}
-      <main className="lg:pl-72 pt-16 lg:pt-0 min-h-screen">
+      <main className="lg:pl-72 pt-16 lg:pt-0 min-h-screen relative z-10">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
+            initial={{ opacity: 0, y: 10, scale: 0.99 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: 0.99 }}
+            transition={{ 
+              duration: 0.5, 
+              ease: [0.22, 1, 0.36, 1] 
+            }}
             className="p-6 lg:p-12 max-w-7xl mx-auto"
           >
             {activeTab === "home" && <HomeSection onExplore={() => setActiveTab("geography")} />}

@@ -1,3 +1,18 @@
+// Virtual module provided by vite-plugin-pwa
+import { registerSW } from 'virtual:pwa-register';
+
+// Register service worker
+const updateSW = registerSW({
+  onNeedRefresh() {
+    if (confirm('Ứng dụng có bản cập nhật mới. Bạn muốn tải lại không?')) {
+      updateSW(true);
+    }
+  },
+  onOfflineReady() {
+    console.log('Ứng dụng đã sẵn sàng hoạt động ngoại tuyến!');
+  },
+});
+
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
